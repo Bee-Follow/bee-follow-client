@@ -386,6 +386,7 @@
             let colmeias_atencao = ''
             let textoColmeias = 'Nenhuma'
             let duracaoMinutos = 1;
+            let msg = ``;
             let alvo = Date.now() + duracaoMinutos * 60 * 1000;
             console.log('Dados recebidos, KPI3: ', resposta)
             if (!resposta.colmeiasEmAdaptacao.length || !resposta.qntEmAdaptacao.length) {
@@ -398,13 +399,14 @@
                 texto3_comparacao.innerHTML = 'Colmeias: '
                 for (let i = 0; i < resposta.colmeiasEmAdaptacao.length; i++) {
                     if (i > 0) {
-                        texto3_comparacao.innerHTML += `, ${resposta.colmeiasEmAdaptacao[i].colmeia}`
+                        msg += `, ${resposta.colmeiasEmAdaptacao[i].colmeia}`
                         colmeias_atencao += `, ${resposta.colmeiasEmAdaptacao[i].colmeia}`
                     } else {
-                        texto3_comparacao.innerHTML += `${resposta.colmeiasEmAdaptacao[i].colmeia}`
+                        msg += `${resposta.colmeiasEmAdaptacao[i].colmeia}`
                         colmeias_atencao += `${resposta.colmeiasEmAdaptacao[i].colmeia}`
                     } 
                 }
+                texto3_comparacao.innerHTML = `${msg}`;
                 function renderizarContagem() {
                     texto3_comparacao.innerHTML += `<span class="cor-atencao">
                         <br>Analise as colmeias em ${duracaoMinutos} min
