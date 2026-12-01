@@ -58,9 +58,9 @@ function kpi4QuaisColmeiasComProblemas(idApiario) {
 
 function buscarUltimasMedidas(idApiario) {
 
-    var instrucaoSql = `select id, temperatura, ultimaAtualizacao from vw_grafico 
+    var instrucaoSql = `select descricao, temperatura, ultimaAtualizacao from vw_grafico 
                         where fk_apiario = ${idApiario}
-                        order by id`;
+                        order by temperatura`;
 
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
     return database.executar(instrucaoSql);
@@ -68,7 +68,7 @@ function buscarUltimasMedidas(idApiario) {
 
 function buscarSensoresAtivos(idApiario) {
 
-    var instrucaoSql = `select id, ultimamanutencao, funcionando, proximaManutencao from vw_status_sensores 
+    var instrucaoSql = `select descricao, ultimamanutencao, funcionando, proximaManutencao from vw_status_sensores 
     where fk_apiario = ${idApiario};`;
 
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
@@ -77,7 +77,7 @@ function buscarSensoresAtivos(idApiario) {
 
 function buscarAlertas(idApiario) {
 
-    var instrucaoSql = `select id, temperatura, dataHora from vw_alertas_recentes 
+    var instrucaoSql = `select descricao, temperatura, dataHora from vw_alertas_recentes 
                         where fk_apiario = ${idApiario}`;
 
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
