@@ -1,8 +1,6 @@
 create database beefollow;
 use beefollow;
 
-set sql_safe_updates = 0;
-
 -- tabela empresa
 create table empresa (
     id int primary key auto_increment,
@@ -95,9 +93,6 @@ create table sensor (
     fk_colmeia int not null,
     constraint cfk_sensor_colmeia foreign key (fk_colmeia) references colmeia(id)
 );
-
-update sensor set proximaManutencao = date_add(ultimaManutencao, interval 3 month)
-where ultimaManutencao is not null;
 
 -- tabela leitura_temperatura
 create table leitura_temperatura (
@@ -266,6 +261,9 @@ INSERT INTO sensor (dataInstalacao, ultimaManutencao, funcionando, fk_colmeia) V
 ('2024-07-16', '2026-05-05', 1, 43),
 ('2024-07-16', '2026-05-05', 0, 44);
 
+update sensor set proximaManutencao = date_add(ultimaManutencao, interval 3 month)
+where ultimaManutencao is not null;
+
 -- consultar os dados de todas as tabelas
 select * from empresa;
 select * from apiario;
@@ -386,15 +384,6 @@ left join apiario on apiario.fk_empresa = empresa.id;
 
 /* Kpis, Gráficos e Tabelas abaixo:*/
 
-/* kpi 1 - Exemplo de como deve ficar no painel:
-
-colmeia com temperatura fora do padrão
-	qtd colmeias - total de colmeias
-		4 	     / 	     12
-	Quais? colmeias : 1, 4, 5, 6
-    
-*/
-
 -- TODAS AS INFORMAÇÕES
 
 create view vw_kpi1_todas_informacoes as
@@ -425,15 +414,6 @@ select
     count(*) as qtd_colmeias
 from colmeia c
 group by c.fk_apiario;
-    
--- QUANTIDADE DE COLMEIAS EM ALERTA
-
-create view vw_kpi1_qnt_colmeias_em_alerta as
-select
-    fk_apiario,
-    count(*) as qtd_colmeias_alertas
-from vw_kpi1_colmeias_em_alerta
-group by fk_apiario;
 
 -- COLMEIAS QUE ESTÃO COM ALERTA
 
@@ -461,21 +441,16 @@ join (
     group by s2.fk_colmeia
 ) ultimas on ultimas.ultima_leitura = lt.id
 where lt.temperatura < 34 or lt.temperatura > 36;
+    
+-- QUANTIDADE DE COLMEIAS EM ALERTA
 
-/* kpi2 - Exemplo de como deve ficar no painel:
-
-colmeias em processo de enxameação
-			1
-colmeias: 5 - o que fazer? 
-
-*/
-
-create view vw_kpi2_qnt_colmeias_enxameacao as
+create view vw_kpi1_qnt_colmeias_em_alerta as
 select
     fk_apiario,
-    count(*) as qtd_colmeias
-from vw_kpi2_colmeias_em_enxameacao
+    count(*) as qtd_colmeias_alertas
+from vw_kpi1_colmeias_em_alerta
 group by fk_apiario;
+
 
 create view vw_kpi2_colmeias_em_enxameacao as
 select
@@ -495,14 +470,12 @@ join (
 ) ultimas on ultimas.ultima_leitura = lt.id
 where lt.temperatura > 38;
 
-
-/* kpi3 - Exemplo de como deve ficar no painel:
-
-colmeias em processo de adaptação
-			1
-colmeias: 5 - o que fazer? 
-
-*/
+create view vw_kpi2_qnt_colmeias_enxameacao as
+select
+    fk_apiario,
+    count(*) as qtd_colmeias
+from vw_kpi2_colmeias_em_enxameacao
+group by fk_apiario;
 
 
 create view vw_kpi3_colmeias_em_adaptacao as
@@ -531,14 +504,6 @@ select
 from vw_kpi3_colmeias_em_adaptacao
 group by fk_apiario;
 
-
-/*kpi 4 - Exemplo de como deve ficar no painel:
-
-	status do sensor - total 12
-	   ativo: 11 | Inativo: 1
-   Qual Sensor? sensor com falha: 11 
-
-*/
 
 create view vw_kpi4_qnt_colmeias as
 select
