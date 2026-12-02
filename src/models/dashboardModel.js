@@ -24,12 +24,7 @@ function kpi2ColmeiaEmEnxameacao(idApiario) {
 }
 
 function kpi2QtdEmEnxameacao(idApiario) {
-    var instrucaoSql = `
-        select colmeia
-        from vw_kpi2_colmeias_em_enxameacao
-        where fk_apiario = ${idApiario};
-    `;
-
+    var instrucaoSql = `select qtd_colmeias from vw_kpi2_qnt_colmeias_enxameacao where fk_apiario = ${idApiario};`;
     return database.executar(instrucaoSql);
 }
 
