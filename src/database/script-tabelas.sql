@@ -430,32 +430,37 @@ group by c.fk_apiario;
 
 create view vw_kpi1_qnt_colmeias_em_alerta as
 select
-    c.fk_apiario,
-    count(distinct c.id) as qtd_colmeias_alertas
-from colmeia c
-join sensor s on s.fk_colmeia = c.id
-join leitura_temperatura lt on lt.fk_sensor = s.id
-where lt.temperatura < 34 or lt.temperatura > 36
-group by c.fk_apiario;
+    fk_apiario,
+    count(*) as qtd_colmeias_alertas
+from vw_kpi1_colmeias_em_alerta
+group by fk_apiario;
 
 -- COLMEIAS QUE ESTÃO COM ALERTA
 
-create view vw_kpi1_colmeias_em_alerta as
+create or replace view vw_kpi1_colmeias_em_alerta as
 select
-	c.fk_apiario,
+    c.fk_apiario,
     c.descricao as colmeia,
     lt.temperatura as temperatura_registrada,
     case
         when lt.temperatura < 34 then 'Processo de Adaptação'
-        when lt.temperatura > 36 and lt.temperatura < 38 then 'Atenção às colmeias'
+        when lt.temperatura > 36 and lt.temperatura <= 38 then 'Atenção às colmeias'
         when lt.temperatura > 38 then 'Enxameação acontecendo'
         else 'Temperatura normal'
     end as status_colmeia
 from colmeia c
 join sensor s on s.fk_colmeia = c.id
 join leitura_temperatura lt on lt.fk_sensor = s.id
-where lt.temperatura < 34 or lt.temperatura > 36
-group by c.fk_apiario, c.id, lt.temperatura;
+join (
+    select
+        s2.fk_colmeia,
+        max(lt2.id) as ultima_leitura
+    from sensor s2
+    join leitura_temperatura lt2
+        on lt2.fk_sensor = s2.id
+    group by s2.fk_colmeia
+) ultimas on ultimas.ultima_leitura = lt.id
+where lt.temperatura < 34 or lt.temperatura > 36;
 
 /* kpi2 - Exemplo de como deve ficar no painel:
 
@@ -465,16 +470,30 @@ colmeias: 5 - o que fazer?
 
 */
 
+create view vw_kpi2_qnt_colmeias_enxameacao as
+select
+    fk_apiario,
+    count(*) as qtd_colmeias
+from vw_kpi2_colmeias_em_enxameacao
+group by fk_apiario;
+
 create view vw_kpi2_colmeias_em_enxameacao as
 select
-	c.fk_apiario,
-    count(distinct c.id) as qtd_colmeias,
+    c.fk_apiario,
     c.descricao as colmeia
 from colmeia c
 join sensor s on s.fk_colmeia = c.id
 join leitura_temperatura lt on lt.fk_sensor = s.id
-where lt.temperatura > 38
-group by c.fk_apiario, c.id, lt.temperatura;
+join (
+    select
+        s2.fk_colmeia,
+        max(lt2.id) as ultima_leitura
+    from sensor s2
+    join leitura_temperatura lt2
+        on lt2.fk_sensor = s2.id
+    group by s2.fk_colmeia
+) ultimas on ultimas.ultima_leitura = lt.id
+where lt.temperatura > 38;
 
 
 /* kpi3 - Exemplo de como deve ficar no painel:
@@ -485,24 +504,32 @@ colmeias: 5 - o que fazer?
 
 */
 
+
 create view vw_kpi3_colmeias_em_adaptacao as
-select distinct
-    c.fk_apiario,
-	c.descricao as colmeia
-from colmeia c
-join sensor s on s.fk_colmeia = c.id
-join leitura_temperatura lt on lt.fk_sensor = s.id
-where lt.temperatura < 34;
-    
-create view vw_kpi3_qnt_colmeias_adaptacao as
 select
     c.fk_apiario,
-    count(distinct c.id) as qtd_colmeias_adaptacao
+    c.descricao as colmeia
 from colmeia c
 join sensor s on s.fk_colmeia = c.id
 join leitura_temperatura lt on lt.fk_sensor = s.id
-where lt.temperatura < 34
-group by c.fk_apiario;
+join (
+    select
+        s2.fk_colmeia,
+        max(lt2.id) as ultima_leitura
+    from sensor s2
+    join leitura_temperatura lt2
+        on lt2.fk_sensor = s2.id
+    group by s2.fk_colmeia
+) ultimas on ultimas.ultima_leitura = lt.id
+where lt.temperatura < 34;
+
+
+create view vw_kpi3_qnt_colmeias_adaptacao as
+select
+    fk_apiario,
+    count(*) as qtd_colmeias_adaptacao
+from vw_kpi3_colmeias_em_adaptacao
+group by fk_apiario;
 
 
 /*kpi 4 - Exemplo de como deve ficar no painel:
@@ -532,10 +559,9 @@ where s.funcionando = 0
 group by c.fk_apiario;
 
 create view vw_kpi4_colmeias_problemas as
-select
+select distinct
     c.fk_apiario,
-    c.id as colmeia,
-    s.id as sensor
+    c.descricao as colmeia
 from sensor s
 join colmeia c on s.fk_colmeia = c.id
 where s.funcionando = 0;
