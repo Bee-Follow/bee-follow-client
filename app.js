@@ -1,6 +1,6 @@
 
-var ambiente_processo = 'producao';
-// var ambiente_processo = 'desenvolvimento';
+// var ambiente_processo = 'producao';
+var ambiente_processo = 'desenvolvimento';
 
 var caminho_env = ambiente_processo === 'producao' ? '.env' : '.env.dev';
 
@@ -16,8 +16,6 @@ var HOST_APP = process.env.APP_HOST;
 var app = express();
 
 var indexRouter = require("./src/routes/index");
-var avisosRouter = require("./src/routes/avisos");
-var medidasRouter = require("./src/routes/medidas");
 var empresasRouter = require("./src/routes/empresas");
 var dashboardRouter = require("./src/routes/dashboard");
 // Importa as rotas de usuários
@@ -35,8 +33,6 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use("/", indexRouter);
 // Registra as rotas de usuários no servidor
 app.use("/usuarios", usuarioRouter);
-app.use("/avisos", avisosRouter);
-app.use("/medidas", medidasRouter);
 app.use("/empresas", empresasRouter);
 app.use("/dashboard", dashboardRouter);
 
