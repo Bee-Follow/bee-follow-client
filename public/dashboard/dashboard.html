@@ -117,6 +117,10 @@
         let duracaoMinutos = 20;
         let tempo = false
         let intervalo = null
+        let msg_kpi1 = ''
+        let msg_kpi2 = '';
+        let msg_kpi3 = '';
+        let msg_kpi4 = '';
         Chart.defaults.color = '#ffffff';
         const sensor = document.getElementById('sensorAnalogico');
         let grafico_temperatura = new Chart(sensor, {
@@ -159,6 +163,10 @@
         var idApiario = sessionStorage.APIARIO
         let proximaAtualizacao;
         function obterDadosGrafico() {
+            msg_kpi1 = ''
+            msg_kpi2 = '';
+            msg_kpi3 = '';
+            msg_kpi4 = '';
             let data_hora = new Date()
             ultima.innerHTML = 'Última Atualização: ' + data_hora.toLocaleString('pt-BR');
             clearTimeout(proximaAtualizacao);
@@ -347,6 +355,7 @@
             console.log('Dados recebidos, KPI1: ', resposta);
             titulo_kpi1.innerHTML = 'Colmeias com temperaturas fora do padrão'
             let alertas = 0;
+            let msg = '';
             if (resposta.qntEmAlerta.length > 0) {
                 alertas = resposta.qntEmAlerta[0].qtd_colmeias_alertas;
                 kpi1_atencao.innerHTML = `${alertas}`;
@@ -359,14 +368,15 @@
                 kpi1_total.innerHTML = `${total}`;
             }
             if (resposta.colmeiasEmAlerta.length > 0) {
-                texto1_comparacao.innerHTML = "Identificador Colmeias: ";
+                msg_kpi1 = ''
                 for (let i = 0; i < resposta.colmeiasEmAlerta.length; i++) {
                     if (i > 0) {
-                        texto1_comparacao.innerHTML += `, ${resposta.colmeiasEmAlerta[i].colmeia}`;
+                         msg_kpi1 += `, ${resposta.colmeiasEmAlerta[i].colmeia}`;
                     } else {
-                        texto1_comparacao.innerHTML += `${resposta.colmeiasEmAlerta[i].colmeia}`;
+                         msg_kpi1 += `${resposta.colmeiasEmAlerta[i].colmeia}`;
                     }
                 }
+                texto1_comparacao.innerHTML = `Identificador Colmeias: ${msg_kpi1}`;
             } else {
                 texto1_comparacao.innerHTML = "Nenhuma colmeia em atenção";
             }
@@ -374,6 +384,7 @@
         function plotarKpi2(resposta) {
             console.log('Dados recebidos, KPI 2: ', resposta)
             let total = 0;
+            let msg = '';
             let alvo = Date.now() + duracaoMinutos * 60 * 1000;
             titulo_kpi2.innerHTML = 'Colmeias em processo de enxameação'
             if (resposta.qntEmEnxameacao.length > 0) {
@@ -383,13 +394,14 @@
                 kpi2_enxameacao.innerHTML = '<span class="cor-ok">0</span>'
             }
             if (resposta.colmeiasEmEnxameacao.length > 0) {
-                texto2_comparacao.innerHTML = "Identificador Colmeias: ";
+                msg_kpi2 = ''
                 for (let i = 0; i < resposta.colmeiasEmEnxameacao.length; i++) {
                     if (i > 0) {
-                        texto2_comparacao.innerHTML += `, ${resposta.colmeiasEmEnxameacao[i].colmeia}`;
+                        msg_kpi2 += `, ${resposta.colmeiasEmEnxameacao[i].colmeia}`;
                     } else {
-                        texto2_comparacao.innerHTML += `${resposta.colmeiasEmEnxameacao[i].colmeia}`;
+                        msg_kpi2 += `${resposta.colmeiasEmEnxameacao[i].colmeia}`;
                     }
+                    texto2_comparacao.innerHTML = `Identificador Colmeias: ${msg_kpi2}`;
                 }
             } else {
                 texto2_comparacao.innerHTML = "Nenhuma colmeia em enxameação";
@@ -432,13 +444,14 @@
                 titulo_kpi3.innerHTML = 'Colmeias em processo de adaptação'
                 kpi3_valor.innerHTML = `<span class="cor-adaptacao">${resposta.qntEmAdaptacao[0].qtd_colmeias_adaptacao}</span>`
                 for (let i = 0; i < resposta.colmeiasEmAdaptacao.length; i++) {
+                    msg_kpi3 = ''
                     if (i > 0) {
-                        msg += `, ${resposta.colmeiasEmAdaptacao[i].colmeia}`
+                        msg_kpi3 += `, ${resposta.colmeiasEmAdaptacao[i].colmeia}`
                     } else {
-                        msg += `${resposta.colmeiasEmAdaptacao[i].colmeia}`
+                        msg_kpi3 += `${resposta.colmeiasEmAdaptacao[i].colmeia}`
                     }
                 }
-                texto3_comparacao.innerHTML = `Identificador Colmeias: ${msg}`;
+                texto3_comparacao.innerHTML = `Identificador Colmeias: ${msg_kpi3}`;
             }
         }
         function plotarKpi4(resposta) {
@@ -459,15 +472,17 @@
             }
             titulo_kpi4.innerHTML = 'Sensores ativos e inativos'
             if (resposta.quaisColmeiasComProblemas.length > 0) {
-                texto4_comparacao.innerHTML = "Colmeias com problemas nos sensores: ";
+               
                 for (let i = 0; i < resposta.quaisColmeiasComProblemas.length; i++) {
+                    msg_kpi4 = ''
                     if (i == 0) {
-                        texto4_comparacao.innerHTML += `${resposta.quaisColmeiasComProblemas[i].colmeia},`;
+                        msg_kpi4 += `${resposta.quaisColmeiasComProblemas[i].colmeia},`;
                     } else if (i == resposta.quaisColmeiasComProblemas.length - 1) {
-                        texto4_comparacao.innerHTML += `${resposta.quaisColmeiasComProblemas[i].colmeia}`;
+                        msg_kpi4 += `${resposta.quaisColmeiasComProblemas[i].colmeia}`;
                     } else {
-                        texto4_comparacao.innerHTML += `${resposta.quaisColmeiasComProblemas[i].colmeia},`;
+                        msg_kpi4 += `${resposta.quaisColmeiasComProblemas[i].colmeia},`;
                     }
+                    texto4_comparacao.innerHTML = `Colmeias com problemas nos sensores: ${msg_kpi4}`;
                 }
             } else {
                 texto4_comparacao.innerHTML = "Nenhum sensor com problema";
