@@ -443,8 +443,8 @@
             } else {
                 titulo_kpi3.innerHTML = 'Colmeias em processo de adaptação'
                 kpi3_valor.innerHTML = `<span class="cor-adaptacao">${resposta.qntEmAdaptacao[0].qtd_colmeias_adaptacao}</span>`
+                msg_kpi3 = ''
                 for (let i = 0; i < resposta.colmeiasEmAdaptacao.length; i++) {
-                    msg_kpi3 = ''
                     if (i > 0) {
                         msg_kpi3 += `, ${resposta.colmeiasEmAdaptacao[i].colmeia}`
                     } else {
@@ -472,9 +472,8 @@
             }
             titulo_kpi4.innerHTML = 'Sensores ativos e inativos'
             if (resposta.quaisColmeiasComProblemas.length > 0) {
-               
+                msg_kpi4 = ''
                 for (let i = 0; i < resposta.quaisColmeiasComProblemas.length; i++) {
-                    msg_kpi4 = ''
                     if (i == 0) {
                         msg_kpi4 += `${resposta.quaisColmeiasComProblemas[i].colmeia},`;
                     } else if (i == resposta.quaisColmeiasComProblemas.length - 1) {
