@@ -9,6 +9,7 @@
     <link rel="icon" type="image/png" href="../assets/imgs/logo.png">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="../js/sessao.js"></script>
+    <script data-jsd-embedded data-key="802b1d71-abf5-4fd5-9835-3757bf6edd98" data-base-url="https://jsd-widget.atlassian.com" src="https://jsd-widget.atlassian.com/assets/embed.js"></script>
 </head>
 
 <body onload="obterDadosGrafico(), validarSessao()">
@@ -270,7 +271,7 @@
                 });
             proximaAtualizacao = setTimeout(() => {
                 atualizarGrafico();
-            }, 60000);
+            }, 30000);
         }
         function plotarGrafico(resposta) {
             console.log('Dados do gráfico de temperatura: ', resposta)
@@ -310,7 +311,7 @@
                     status_sensores.innerHTML += `
                     <tr>
                     <td>Colmeia ${registro.descricao}</td>
-                    <td>Inativo</td>
+                    <td style = "color: red">Inativo</td>
                     <td>${registro.ultimamanutencao}</td>
                     <td>${registro.proximaManutencao}</td>
                     </tr>`;
@@ -328,6 +329,7 @@
         }
         function plotarAlertas(resposta) {
             console.log('Dados dos alertas:', resposta)
+            card_alertas.innerHTML = ''
             for (i = 0; i < resposta.length; i++) {
                 var registro = resposta[i];
                 if (registro.temperatura < 34) {
